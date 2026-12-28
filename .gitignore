@@ -1,0 +1,9 @@
+# Bot token, must never be committed
+token.txt
+
+.DS_Store
+luac.out
+*.zip
+
+# Emulator settings, contain the bot token
+tools/emulator/data/

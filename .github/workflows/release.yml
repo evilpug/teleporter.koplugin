@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the draft release
+      id-token: write # sign the attestation
+      attestations: write # store the attestation
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: sh tools/build_zip.sh "$TAG"
+      - uses: actions/attest@v4.2.2
+        with:
+          subject-path: teleporter.koplugin.zip
+      # Stays a draft until it is published by hand
+      - run: |
+          case "$TAG" in
+            *-rc*) prerelease=true ;;
+            *) prerelease=false ;;
+          esac
+          gh release create "$TAG" teleporter.koplugin.zip --draft --verify-tag \
+            --prerelease="$prerelease" --title "TelePorter $TAG" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

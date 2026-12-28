@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # KOReader runs on LuaJIT, so the tests do too
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends luajit lua-check
+      - run: luacheck .
+      - run: luajit tests/test_sync.lua
+      - run: luajit tests/test_i18n.lua
+      - run: luajit tests/test_main.lua

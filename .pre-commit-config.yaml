@@ -1,0 +1,32 @@
+# Enable with: prek install
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+repos:
+  - repo: builtin
+    hooks:
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+      - id: trailing-whitespace
+  - repo: local
+    hooks:
+      - id: telegram-token
+        name: no Telegram bot tokens
+        language: pygrep
+        entry: '[0-9]{8,10}:[A-Za-z0-9_-]{35}'
+      - id: luacheck
+        name: luacheck
+        language: system
+        entry: luacheck
+        types: [lua]
+      - id: tests
+        name: tests
+        language: system
+        entry: sh -c 'for t in tests/test_*.lua; do lua "$t" || exit 1; done'
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
